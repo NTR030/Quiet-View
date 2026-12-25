@@ -1,0 +1,90 @@
+name: Check and release
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quiet-view-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Check userscript and build offline guide
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.package.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Check syntax, metadata, guide and ZIP contents
+        id: package
+        run: |
+          set -euo pipefail
+          version=$(python3 pack.py)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          cd dist && sha256sum -c SHA256SUMS.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-files
+          path: dist/
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
+
+  publish:
+    name: Publish a new version once
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'NTR030/Quiet-View'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-files
+          path: dist
+      - run: cd dist && sha256sum -c SHA256SUMS.txt
+      - name: Check main, versions and tags before publishing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          tag="v$VERSION"
+          api="repos/$GITHUB_REPOSITORY"
+          tags=$(gh api "$api/tags" --paginate --jq '.[].name')
+          stable=$(gh api "$api/releases" --paginate --jq '.[] | select(.draft == false and .prerelease == false) | .tag_name')
+          if grep -Fxq "$tag" <<< "$tags"; then
+            echo "$tag already exists. Skipping."
+            exit 0
+          fi
+          newest=$(printf '%s\n' "$stable" "$tag" | grep -Ex 'v[0-9]+\.[0-9]+\.[0-9]+' | sort -V | tail -1)
+          if [[ "$tag" != "$newest" ]] || grep -Fxq "$tag" <<< "$stable"; then
+            echo "No newer version to publish."
+            exit 0
+          fi
+          head_sha=$(gh api "$api/commits/main" --jq '.sha')
+          if [[ "$head_sha" != "$GITHUB_SHA" ]]; then
+            echo "A newer commit is already on main."
+            exit 0
+          fi
+          gh release create "$tag" dist/quiet-view.user.js dist/quiet-view-install.html \
+            "dist/Quiet-View-$tag.zip" dist/SHA256SUMS.txt \
+            --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY" --title "静看 $tag" --latest \
+            --notes "在油猴中安装或更新 [quiet-view.user.js](https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/quiet-view.user.js)，然后刷新页面。ZIP 内含脚本与离线安装指南。
+
+          [更新记录](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/CHANGELOG.md) · [English guide](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/README_EN.md)"
