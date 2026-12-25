@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>静看 · 油猴脚本安装指南</title>
+<style>
+:root{font:16px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:#152f33;background:#f2f6f4;--a:#09685c;--muted:#506666;--line:#dbe6e1}
+*{box-sizing:border-box}main{max-width:980px;padding:30px 26px 44px;margin:auto}
+header,footer,.brand,.actions{display:flex;align-items:center;gap:12px}header,footer{justify-content:space-between}
+header{padding-bottom:24px}.brand{font-weight:730;font-size:21px;letter-spacing:.07em}
+.mark{display:flex;align-items:center;justify-content:center;border-radius:11px;background:var(--a);width:35px;height:32px}
+.mark:before{content:"";width:0;height:0;border-left:11px solid white;border-top:7px solid transparent;border-bottom:7px solid transparent;margin-left:3px}
+small,footer{font-size:13px;color:var(--muted)}h1,h2,h3,p{margin:0}
+.hero{padding:32px 36px 24px;background:#123c3a;color:white;border-radius:22px;position:relative;overflow:hidden}
+.hero p{color:#cbe3dc;font-size:15px;max-width:580px}.hero h1{font-size:clamp(24px,4.6vw,37px);letter-spacing:.02em;line-height:1.3;margin-bottom:12px}
+.actions{margin-top:22px;flex-wrap:wrap}a,button{font:inherit;color:var(--a);text-underline-offset:3px}
+button{border:0;cursor:pointer;background:#aaf2cf;color:#0c3329;border-radius:10px;padding:11px 22px;font-weight:650;display:inline-flex;align-items:center;justify-content:center;gap:9px}
+button:hover{background:#c9ffdf}.outline{color:#ebfff7;background:none;border:1px solid #63938c;font-weight:500;padding:10px 22px}
+.outline:hover{background:#25514d}#result{display:block;font-size:13px;color:#d0e7df;margin-top:12px;min-height:22px}
+.grid{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;margin-top:18px}article,details{border:1px solid var(--line);border-radius:18px;padding:24px 26px;background:white}
+h2{font-size:19px;margin-bottom:16px}h3{font-size:15px}article p,details p{font-size:14px;color:var(--muted)}
+ol{padding:0;list-style:none;counter-reset:s;margin:0}li{position:relative;counter-increment:s;padding-left:38px}
+li+li{margin-top:17px}li:before{content:counter(s);position:absolute;left:0;top:0;border-radius:50%;line-height:26px;width:26px;text-align:center;background:#e5f5ed;color:var(--a);font-size:14px;font-weight:700}
+li p,.topic p{margin-top:3px}.topic+.topic{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+kbd{background:#edf5f2;border:1px solid #cbdad5;border-bottom-width:2px;padding:2px 6px;border-radius:5px;font:12px system-ui;color:#16403d;white-space:nowrap}
+details{margin-top:14px;padding:14px 22px;border-radius:14px}summary{cursor:pointer;font-weight:600;font-size:15px}details p{margin-top:10px}textarea{display:block;width:100%;height:280px;margin-top:14px;font:13px/1.6 ui-monospace,monospace;background:#f5f8f7;padding:16px;border:1px solid var(--line);border-radius:10px;white-space:pre;color:#203939;resize:vertical}
+footer{margin-top:18px;flex-wrap:wrap}footer a{font-size:13px}
+@media(max-width:730px){.grid{grid-template-columns:1fr}main{padding:16px}.hero,article{padding:22px}header{padding-bottom:16px}.actions button{font-size:14px;padding:10px 14px}.brand{font-size:19px}footer{gap:2px}}
+:focus-visible{outline:3px solid #53b998;outline-offset:4px}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand"><span class="mark" aria-hidden="true"></span>静看</div><small>桌面浏览器 · Tampermonkey · v@@VERSION@@</small></header>
+<section class="hero">
+<h1>看视频，留聊天，少点打扰</h1>
+<p>同一份脚本适用于 B 站、斗鱼、虎牙和抖音网页版。默认使用深度净化，隐藏推广和送礼组件，精简榜单、聊天装饰与进场提示。保留普通弹幕、聊天和播放控件。</p>
+<div class="actions">
+<button type="button" id="copy"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg>复制完整脚本</button>
+<button class="outline" id="download" type="button">保存 .user.js</button>
+</div>
+<span id="result" role="status" aria-live="polite">本页只提供源码和安装说明。在油猴中保存后，脚本才会生效。</span>
+</section>
+<div class="grid">
+<article><h2>安装或升级</h2>
+<ol>
+<li><h3>准备好油猴扩展</h3>
+<p>已安装旧版静看时，在原脚本内升级一次，以后可由油猴检查 GitHub 正式版更新。还没有的话，先从 <a href="https://www.tampermonkey.net/index.php?locale=zh" target="_blank" rel="noreferrer">Tampermonkey 官网</a>安装。</p></li>
+<li><h3>新建并保存脚本</h3>
+<p>点上方“复制完整脚本”。打开油猴菜单，在管理面板中编辑已有的“静看”，首次安装可选“添加新脚本”。全选编辑器里的内容并粘贴替换，然后按 <kbd>Ctrl / ⌘ + S</kbd> 保存。</p></li>
+<li><h3>刷新已经打开的网页</h3>
+<p>在目标网站按 <kbd>Alt + Shift + V</kbd>，或从油猴菜单打开“静看”设置。Mac 上用 <kbd>⌥ + ⇧ + V</kbd>。</p></li>
+</ol>
+</article>
+<article><h2>按你的习惯调整</h2>
+<div class="topic"><h3>想保留普通弹幕和聊天</h3><p>选择“深度净化”。“标准净化”保留更多装饰。“沉浸观看”会额外收起聊天和普通弹幕。</p></div>
+<div class="topic"><h3>想恢复投稿或其他附加入口</h3><p>展开“聊天、弹幕与页面布局”，关闭“精简附加按钮”。它单独控制 B 站的投稿、创作中心和直播实验室，斗鱼的鱼吧、排行榜、热门视频、发布动态和高能弹幕入口，抖音的 AI 抖音和投稿入口。深度模式默认开启，标准模式保留这些按钮。礼物、广告和聊天设置互不影响。</p></div>
+<div class="topic"><h3>还有推广按钮</h3><p>按 <kbd>Alt + Shift + X</kbd> 点选元素，预览后选择隐藏范围。可在“自定义隐藏与撤销”中移除规则，或补充完整按钮文字。</p></div>
+<div class="topic"><h3>想临时看原页</h3><p>点油猴菜单里的“暂停 / 恢复本站”。开关按平台和页面类型保存。在“运行诊断与设置范围”可查看匹配统计或设为平台默认。</p></div>
+</article>
+</div>
+<details><summary>脚本没生效，或还有礼物动画和声音</summary>
+<p>先看扩展是否在当前网站启用。Chrome 138 及以上版本可在扩展详情中打开“允许用户脚本”。其他基于 Chromium 的浏览器请参阅 <a href="https://www.tampermonkey.net/faq.php?locale=zh&amp;q=Q209" target="_blank" rel="noreferrer">油猴权限说明</a>。请只安装一次，避免同时启用多份相似的净化脚本。</p>
+<p>虎牙直播间仅在播放器显示可用的“跳过”按钮时尝试跳过片头广告，不点击付费免广告和广告反馈。若平台提供相关选项，可在播放器自带的屏蔽设置里关闭礼物动画、送礼通知和礼物音效。抖音直播间的深度模式会在确认开关状态后，联动播放器关闭“送礼信息”和“快捷键送礼”，开启“屏蔽礼物特效”。可在“运行诊断与设置范围”查看结果。抖音可能记住这些选项，如需恢复，请先在“聊天、弹幕与页面布局”关闭联动，再到播放器的弹幕和礼物设置里调整。如果隐藏入口后找不到设置，可先暂停本站。</p>
+<p>脚本只处理网页上能识别的元素和按钮，不修改账户支付权限，也无法保证拦住所有快捷键。直播画面里已有的内容、口播、视频流广告、绘制在共用画布上的弹幕和部分声音可能仍会出现。网页改版后可能需要更新规则。</p>
+</details>
+<details id="code"><summary>查看并手动复制源代码</summary>
+<p>如果浏览器限制了剪贴板，请在下方文本框中全选并复制。从第一行开始完整粘贴进油猴编辑器。</p>
+<textarea id="source" readonly spellcheck="false" aria-label="静看完整脚本">@@SOURCE@@</textarea>
+</details>
+<footer><span>脚本不加载远程依赖，不上传观看记录或聊天内容。</span><a href="https://www.tampermonkey.net/documentation.php?locale=zh" target="_blank" rel="noreferrer">油猴开发文档 ↗</a></footer>
+</main>
+<script>
+const source=document.getElementById('source');
+const result=document.getElementById('result');
+document.getElementById('copy').addEventListener('click',async()=>{
+  try{
+    await navigator.clipboard.writeText(source.value);
+    result.textContent='已复制。打开油猴，编辑原有静看或新建脚本，全选替换并保存。';
+  }catch{
+    document.getElementById('code').open=true;
+    source.focus();
+    source.select();
+    result.textContent='源码已选中，请按 Ctrl + C 或 ⌘ + C 复制。';
+  }
+});
+document.getElementById('download').addEventListener('click',()=>{
+  const href=URL.createObjectURL(new Blob([source.value],{type:'text/javascript;charset=utf-8'}));
+  const a=document.createElement('a');
+  a.href=href;
+  a.download='quiet-view.user.js';
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(href),20000);
+  result.textContent='如果没有弹出安装提示，可以用“复制完整脚本”手动安装。';
+});
+</script>
+</body></html>
